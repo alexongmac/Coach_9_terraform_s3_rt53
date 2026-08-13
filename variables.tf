@@ -16,8 +16,3 @@ variable "aws_profile" {
   default     = "alexongmac"
 }
 
-variable "bucket_name" {
-    description = "the bucket name"
-    type = string
-    default = 
-}

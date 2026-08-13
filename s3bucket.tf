@@ -3,16 +3,16 @@
 ###################
 
 locals {
-  name_prefix= var.name_prefix
+  name_prefix = var.name_prefix
 }
 
 
 resource "aws_s3_bucket" "static_bucket" {
-    bucket = "${locals.name_prefix}.sctp-sandbox.com"
+    bucket = "${local.name_prefix}.sctp-sandbox.com"
     force_destroy = true
     
     tags = {
-      Name = "${locals.name_prefix}_static_website_bucket"
+      Name = "${local.name_prefix}_static_website_bucket"
     }
   
 }
@@ -26,16 +26,12 @@ resource "aws_s3_bucket_public_access_block" "enable_public_access" {
     restrict_public_buckets = false
 }
 
-
-
 resource "aws_s3_bucket_website_configuration" "wwww" {
     bucket = aws_s3_bucket.static_bucket.bucket
     index_document {
         suffix = "index.html"
       
     }
-
-  
 }
 
 resource "aws_s3_bucket_ownership_controls" "ownership" {
@@ -44,15 +40,6 @@ resource "aws_s3_bucket_ownership_controls" "ownership" {
       object_ownership = "BucketOwnerEnforced"
     }
 
-}
-
-resource "aws_s3_bucket_acl" "control" {
-    bucket = aws_s3_bucket.static_bucket.bucket
-    depends_on = [ 
-        aws_s3_bucket_public_access_block.enable_public_access,
-        aws_s3_bucket_ownership_controls.ownership
-     ]
-     acl = "bucket-owner-full-control"
 }
 
 resource "aws_s3_bucket_policy" "allow_public_access" {
@@ -70,8 +57,8 @@ resource "aws_s3_bucket_policy" "allow_public_access" {
           "s3:ListBucket"
         ]
         Resource = [
-          "arn:aws:s3:::alexs3.sctp-sandbox.com/*",
-          "arn:aws:s3:::alexs3.sctp-sandbox.com"
+          "arn:aws:s3:::${aws_s3_bucket.static_bucket.id}/*",
+          "arn:aws:s3:::${aws_s3_bucket.static_bucket.id}"
         ]
       }
     ]
